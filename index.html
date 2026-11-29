@@ -1,1 +1,679 @@
-site
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MrSaharok — Личная страница</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0705;
+            color: #f5ebe0;
+            overflow-x: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .font-display {
+            font-family: 'Unbounded', sans-serif;
+        }
+
+        .liquid-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 2;
+            will-change: transform;
+        }
+
+        @keyframes orbDrift1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+        .orb-amber {
+            width: 400px; height: 400px;
+            top: 15%; left: 20%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.45) 0%, transparent 70%);
+            animation: orbDrift1 16s ease-in-out infinite;
+        }
+
+        @keyframes orbDrift2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-40px, 30px) scale(1.1); }
+            66% { transform: translate(30px, -30px) scale(0.95); }
+        }
+        .orb-caramel {
+            width: 450px; height: 450px;
+            bottom: 10%; right: 15%;
+            background: radial-gradient(circle, rgba(234, 88, 12, 0.40) 0%, transparent 70%);
+            animation: orbDrift2 19s ease-in-out infinite;
+        }
+
+        @keyframes orbDrift3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-45%, -55%) scale(1.15); }
+        }
+        .orb-honey {
+            width: 300px; height: 300px;
+            top: 50%; left: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.35) 0%, transparent 70%);
+            animation: orbDrift3 14s ease-in-out infinite;
+        }
+
+        #snake-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .liquid-glass-card {
+            position: relative;
+            background: linear-gradient(
+                145deg,
+                rgba(58, 37, 27, 0.04) 0%,
+                rgba(34, 21, 15, 0.02) 55%,
+                rgba(48, 30, 21, 0.04) 100%
+            );
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border: 1px solid rgba(255, 243, 230, 0.15);
+            box-shadow:
+                0 24px 48px -12px rgba(0, 0, 0, 0.6),
+                inset 0 1px 1px 0 rgba(255, 248, 240, 0.15);
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .liquid-glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 248, 240, 0.3) 0%,
+                rgba(251, 191, 36, 0.1) 30%,
+                transparent 60%,
+                rgba(245, 158, 11, 0.15) 100%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .liquid-glass-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                400px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+                rgba(255, 243, 224, 0.08),
+                transparent 60%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .liquid-glass-card:hover::after { opacity: 1; }
+
+        .liquid-glass-pill {
+            position: relative;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 244, 232, 0.02) 0%,
+                rgba(30, 19, 14, 0.04) 100%
+            );
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 243, 230, 0.10);
+            box-shadow:
+                0 8px 20px -6px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 0 rgba(255, 248, 240, 0.10);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 5;
+        }
+
+        .liquid-glass-pill-interactive:hover {
+            background: linear-gradient(
+                135deg,
+                rgba(255, 244, 232, 0.06) 0%,
+                rgba(52, 33, 24, 0.10) 100%
+            );
+            border-color: rgba(251, 191, 36, 0.3);
+            transform: translateY(-2px);
+            box-shadow:
+                0 14px 28px -8px rgba(0, 0, 0, 0.4),
+                inset 0 1px 1px 0 rgba(255, 250, 242, 0.15);
+        }
+
+        .liquid-icon-box {
+            background: linear-gradient(145deg, rgba(251, 191, 36, 0.12), rgba(217, 119, 6, 0.05));
+            border: 1px solid rgba(255, 243, 230, 0.15);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .nickname-animated {
+            background: linear-gradient(90deg, #f59e0b, #fde68a, #fffbeb, #f59e0b, #ea580c, #fbbf24);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientFlow 6s ease infinite, floatTitle 4s ease-in-out infinite;
+            filter: drop-shadow(0 2px 18px rgba(251, 191, 36, 0.35));
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .contrib-grid {
+            display: grid;
+            grid-template-columns: repeat(44, 10px);
+            grid-template-rows: repeat(9, 10px);
+            grid-auto-flow: column;
+            gap: 3px;
+            width: max-content;
+            min-height: 114px;
+            flex-shrink: 0;
+        }
+
+        .pixel-cell {
+            width: 10px; height: 10px;
+            min-width: 10px; min-height: 10px;
+            flex-shrink: 0;
+            border-radius: 2.5px;
+            background-color: rgba(26, 17, 12, 0.35);
+            border: 1px solid rgba(255, 243, 230, 0.04);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+            transition: background-color 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, opacity 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            .contrib-grid {
+                grid-template-columns: repeat(44, 12px);
+                grid-template-rows: repeat(9, 12px);
+                gap: 3px;
+                min-height: 132px;
+            }
+            .pixel-cell {
+                width: 12px; height: 12px;
+                min-width: 12px; min-height: 12px;
+                border-radius: 3px;
+            }
+        }
+
+        .nick-pixel {
+            background-color: #ffffff !important;
+            box-shadow: 0 0 10px rgba(255,255,255,0.85), 0 0 4px #fbbf24, inset 0 1px 0 rgba(255,255,255,0.9);
+            transform: scale(1.12);
+            border-radius: 3px !important;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <canvas id="snake-bg-canvas"></canvas>
+
+    <div class="liquid-orb orb-amber"></div>
+    <div class="liquid-orb orb-caramel"></div>
+    <div class="liquid-orb orb-honey"></div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 liquid-glass-card text-[#f5ebe0] px-5 py-2.5 rounded-full opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <svg class="w-4 h-4 text-[#fbbf24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message" class="text-sm font-medium tracking-wide">Скопировано!</span>
+    </div>
+
+    <main class="relative z-10 w-full max-w-2xl space-y-5">
+        <section class="liquid-glass-card rounded-3xl p-6 sm:p-8 animate-fade-up">
+            <div class="relative z-10">
+                <div class="text-center mb-7">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-pill text-xs font-medium text-[#d6c2b0] mb-4">
+                        <span class="w-2 h-2 rounded-full bg-[#fbbf24] shadow-[0_0_8px_#fbbf24] animate-pulse"></span>
+                        <span>@MrSaharok1 • онлайн</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight nickname-animated py-1">
+                        MrSaharok
+                    </h1>
+                    <p class="text-[#c9b39f] text-sm mt-2">Личная страница и быстрые контакты</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <a href="https://t.me/MrSaharok1" target="_blank" rel="noopener noreferrer" 
+                       class="sm:col-span-2 group flex items-center justify-between w-full p-3.5 rounded-2xl liquid-glass-pill liquid-glass-pill-interactive text-[#f5ebe0] font-medium">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl liquid-icon-box text-[#fde68a] flex items-center justify-center">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-[#c9b39f]">Telegram</div>
+                                <div class="font-semibold text-[#fff8f0] group-hover:text-[#fde68a] transition-colors">https://t.me/MrSaharok1</div>
+                            </div>
+                        </div>
+                        <svg class="w-5 h-5 text-[#c9b39f] group-hover:text-[#fde68a] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </a>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl liquid-glass-pill liquid-glass-pill-interactive">
+                        <a href="tel:+79773288020" class="flex items-center gap-3.5 group flex-1 min-w-0">
+                            <div class="w-10 h-10 shrink-0 rounded-xl liquid-icon-box text-[#fbbf24] flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                </svg>
+                            </div>
+                            <div class="truncate">
+                                <div class="text-xs text-[#c9b39f]">Номер телефона</div>
+                                <div class="font-medium text-[#fff8f0] group-hover:text-[#fde68a] transition-colors truncate">+79773288020</div>
+                            </div>
+                        </a>
+                        <button onclick="copyPhone('+79773288020')" title="Скопировать номер"
+                                class="ml-2 p-2.5 rounded-xl liquid-glass-pill hover:bg-white/10 text-[#d6c2b0] hover:text-[#fff8f0] transition-all active:scale-90">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl liquid-glass-pill">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[#c9b39f] flex items-center justify-center shadow-inner">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-[#c9b39f]">Почта</div>
+                                <div class="text-sm font-medium text-[#fff8f0]">нету</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full bg-white/[0.04] text-[#d6c2b0] border border-white/[0.08] shadow-inner">
+                            нет
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="liquid-glass-card rounded-3xl p-4 sm:p-5 animate-fade-up" style="animation-delay: 0.15s;">
+            <div class="relative z-10 w-full overflow-x-auto no-scrollbar flex justify-center bg-transparent border border-white/[0.05] rounded-2xl p-4 min-h-[160px] items-center">
+                <div id="pixel-grid" class="contrib-grid scale-90 sm:scale-100 origin-center"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative z-10 mt-6 max-w-2xl px-2 text-center text-xs leading-relaxed text-[#c9b39f]/90">
+        © MrSaharok. Все права защищены. Копирование, распространение и использование материалов сайта без согласия правообладателя запрещены.
+    </footer>
+
+    <script>
+        document.querySelectorAll('.liquid-glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        function initSnakeBackground() {
+            const canvas = document.getElementById('snake-bg-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const CELL_SIZE = 22;
+            const CELL_GAP = 4;
+            let cols = 0, rows = 0, dpr = 1;
+
+            const SNAKE_THEMES = [
+                { head: '#fbbf24', body: '#d97706', glow: 'rgba(251, 191, 36, 0.45)', maxLen: 14 },
+                { head: '#fb923c', body: '#ea580c', glow: 'rgba(249, 115, 22, 0.45)', maxLen: 12 },
+                { head: '#00f0ff', body: '#f5ebe0', glow: 'rgba(0, 240, 255, 0.45)', maxLen: 11 }
+            ];
+
+            let snakes = [];
+            let apples = [];
+
+            function resizeCanvas() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                cols = Math.ceil(w / CELL_SIZE) + 1;
+                rows = Math.ceil(h / CELL_SIZE) + 1;
+            }
+
+            function createSnake(theme, index) {
+                const startX = Math.floor(Math.random() * Math.max(1, cols));
+                const startY = Math.floor(Math.random() * Math.max(1, rows));
+                const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+                const dir = dirs[index % dirs.length];
+                const initialLength = 6;
+                const segments = [];
+                for (let i = 0; i < initialLength; i++) {
+                    segments.push({ x: (startX - dir.x * i + cols) % cols, y: (startY - dir.y * i + rows) % rows });
+                }
+                return { theme, segments, prevSegments: segments.map(s => ({ ...s })), dir, length: initialLength, growPending: 0, stepInterval: 115 + index * 20, accumulator: 0 };
+            }
+
+            function spawnApple() {
+                if (cols <= 0 || rows <= 0) return;
+                const colors = ['#fbbf24', '#f97316', '#f5ebe0', '#00f0ff'];
+                apples.push({ x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows), color: colors[Math.floor(Math.random() * colors.length)], pulse: Math.random() * Math.PI * 2 });
+            }
+
+            function setupEntities() {
+                resizeCanvas();
+                snakes = SNAKE_THEMES.map((theme, idx) => createSnake(theme, idx));
+                apples = [];
+                for (let i = 0; i < 6; i++) spawnApple();
+            }
+
+            function chooseNextDirection(snake) {
+                const head = snake.segments[0];
+                const possibleDirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }].filter(d => !(d.x === -snake.dir.x && d.y === -snake.dir.y));
+                let target = null, minDist = Infinity;
+                for (const apple of apples) {
+                    const dx = Math.min(Math.abs(apple.x - head.x), cols - Math.abs(apple.x - head.x));
+                    const dy = Math.min(Math.abs(apple.y - head.y), rows - Math.abs(apple.y - head.y));
+                    const dist = dx + dy;
+                    if (dist < minDist) { minDist = dist; target = apple; }
+                }
+                let bestDir = snake.dir, bestScore = -Infinity;
+                for (const d of possibleDirs) {
+                    const nx = (head.x + d.x + cols) % cols;
+                    const ny = (head.y + d.y + rows) % rows;
+                    let occupied = false;
+                    for (const other of snakes) {
+                        for (let i = 0; i < other.segments.length - 1; i++) {
+                            if (other.segments[i].x === nx && other.segments[i].y === ny) { occupied = true; break; }
+                        }
+                        if (occupied) break;
+                    }
+                    let score = occupied ? -1000 : 0;
+                    if (target) {
+                        const dx = Math.min(Math.abs(target.x - nx), cols - Math.abs(target.x - nx));
+                        const dy = Math.min(Math.abs(target.y - ny), rows - Math.abs(target.y - ny));
+                        score -= (dx + dy) * 2;
+                    }
+                    score += (Math.random() - 0.5) * 1.4;
+                    if (score > bestScore) { bestScore = score; bestDir = d; }
+                }
+                snake.dir = bestDir;
+            }
+
+            function stepSnake(snake) {
+                snake.prevSegments = snake.segments.map(s => ({ ...s }));
+                chooseNextDirection(snake);
+                const head = snake.segments[0];
+                const newHead = { x: (head.x + snake.dir.x + cols) % cols, y: (head.y + snake.dir.y + rows) % rows };
+                snake.segments.unshift(newHead);
+                const appleIndex = apples.findIndex(a => a.x === newHead.x && a.y === newHead.y);
+                if (appleIndex !== -1) {
+                    apples.splice(appleIndex, 1);
+                    spawnApple();
+                    if (snake.segments.length < snake.theme.maxLen) snake.growPending += 1;
+                }
+                if (snake.growPending > 0) {
+                    snake.growPending -= 1;
+                    const lastPrev = snake.prevSegments[snake.prevSegments.length - 1];
+                    snake.prevSegments.push({ ...lastPrev });
+                } else { snake.segments.pop(); }
+            }
+
+            function drawRoundedCell(gx, gy, size, radius, fillStyle, alpha, shadowColor, shadowBlur) {
+                const px = gx * CELL_SIZE + (CELL_SIZE - size) / 2;
+                const py = gy * CELL_SIZE + (CELL_SIZE - size) / 2;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (shadowColor && shadowBlur > 0) { ctx.shadowColor = shadowColor; ctx.shadowBlur = shadowBlur; }
+                ctx.fillStyle = fillStyle;
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(px, py, size, size, radius);
+                else ctx.rect(px, py, size, size);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            let lastTime = performance.now();
+            function render(now) {
+                const dt = Math.min(now - lastTime, 100);
+                lastTime = now;
+                const w = window.innerWidth, h = window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+                const tileSize = CELL_SIZE - CELL_GAP;
+
+                ctx.fillStyle = 'rgba(33, 22, 16, 0.25)';
+                ctx.strokeStyle = 'rgba(61, 43, 32, 0.15)';
+                ctx.lineWidth = 1;
+                for (let c = 0; c < cols; c++) {
+                    for (let r = 0; r < rows; r++) {
+                        const px = c * CELL_SIZE + CELL_GAP / 2;
+                        const py = r * CELL_SIZE + CELL_GAP / 2;
+                        ctx.beginPath();
+                        if (ctx.roundRect) ctx.roundRect(px, py, tileSize, tileSize, 3);
+                        else ctx.rect(px, py, tileSize, tileSize);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                }
+
+                for (const apple of apples) {
+                    apple.pulse += dt * 0.005;
+                    const scale = 0.72 + Math.sin(apple.pulse) * 0.14;
+                    const size = tileSize * scale;
+                    const alpha = 0.32 + Math.sin(apple.pulse) * 0.12;
+                    drawRoundedCell(apple.x, apple.y, size, 4, apple.color, alpha, apple.color, 10);
+                }
+
+                for (const snake of snakes) {
+                    snake.accumulator += dt;
+                    while (snake.accumulator >= snake.stepInterval) { snake.accumulator -= snake.stepInterval; stepSnake(snake); }
+                    const t = snake.accumulator / snake.stepInterval;
+                    const total = snake.segments.length;
+                    for (let i = total - 1; i >= 0; i--) {
+                        const curr = snake.segments[i];
+                        const prev = snake.prevSegments[i] || curr;
+                        const wrappedX = Math.abs(curr.x - prev.x) > 1;
+                        const wrappedY = Math.abs(curr.y - prev.y) > 1;
+                        const interpX = wrappedX ? curr.x : prev.x + (curr.x - prev.x) * t;
+                        const interpY = wrappedY ? curr.y : prev.y + (curr.y - prev.y) * t;
+                        const isHead = i === 0;
+                        const fadeRatio = 1 - (i / (total + 1)) * 0.65;
+                        const alpha = isHead ? 0.42 : 0.28 * fadeRatio;
+                        const size = isHead ? tileSize * 0.96 : tileSize * (0.88 - (i / total) * 0.18);
+                        const color = isHead ? snake.theme.head : snake.theme.body;
+                        const glow = isHead ? snake.theme.glow : null;
+                        const blur = isHead ? 12 : 0;
+                        drawRoundedCell(interpX, interpY, size, 4, color, alpha, glow, blur);
+                    }
+                }
+                requestAnimationFrame(render);
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                apples.forEach(a => { a.x = a.x % Math.max(1, cols); a.y = a.y % Math.max(1, rows); });
+            });
+
+            setupEntities();
+            requestAnimationFrame(render);
+        }
+
+        const COLS = 44, ROWS = 9;
+        const gridEl = document.getElementById('pixel-grid');
+
+        const letterPatterns = {
+            'M': [
+                {c: 3, r: 3}, {c: 3, r: 4}, {c: 3, r: 5}, {c: 3, r: 6}, {c: 3, r: 7},
+                {c: 4, r: 4}, {c: 5, r: 5}, {c: 6, r: 4},
+                {c: 7, r: 3}, {c: 7, r: 4}, {c: 7, r: 5}, {c: 7, r: 6}, {c: 7, r: 7}
+            ],
+            'r': [
+                {c: 9, r: 4}, {c: 9, r: 5}, {c: 9, r: 6}, {c: 9, r: 7},
+                {c: 10, r: 4}, {c: 11, r: 4}, {c: 11, r: 5}
+            ],
+            'S': [
+                {c: 13, r: 3}, {c: 14, r: 3}, {c: 15, r: 3},
+                {c: 13, r: 4}, {c: 13, r: 5},
+                {c: 14, r: 5}, {c: 15, r: 5},
+                {c: 15, r: 6}, {c: 15, r: 7},
+                {c: 13, r: 7}, {c: 14, r: 7}
+            ],
+            'a': [
+                {c: 17, r: 4}, {c: 18, r: 4}, {c: 19, r: 4},
+                {c: 17, r: 5}, {c: 19, r: 5},
+                {c: 17, r: 6}, {c: 18, r: 6}, {c: 19, r: 6},
+                {c: 17, r: 7}, {c: 19, r: 7}
+            ],
+            'h': [
+                {c: 21, r: 3}, {c: 21, r: 4}, {c: 21, r: 5}, {c: 21, r: 6}, {c: 21, r: 7},
+                {c: 22, r: 5}, {c: 23, r: 5},
+                {c: 23, r: 4}, {c: 23, r: 6}, {c: 23, r: 7}
+            ],
+            'a2': [
+                {c: 25, r: 4}, {c: 26, r: 4}, {c: 27, r: 4},
+                {c: 25, r: 5}, {c: 27, r: 5},
+                {c: 25, r: 6}, {c: 26, r: 6}, {c: 27, r: 6},
+                {c: 25, r: 7}, {c: 27, r: 7}
+            ],
+            'r2': [
+                {c: 29, r: 4}, {c: 29, r: 5}, {c: 29, r: 6}, {c: 29, r: 7},
+                {c: 30, r: 4}, {c: 31, r: 4}, {c: 31, r: 5}
+            ],
+            'o': [
+                {c: 33, r: 4}, {c: 34, r: 4}, {c: 35, r: 4},
+                {c: 33, r: 5}, {c: 35, r: 5},
+                {c: 33, r: 6}, {c: 35, r: 6},
+                {c: 33, r: 7}, {c: 34, r: 7}, {c: 35, r: 7}
+            ],
+            'k': [
+                {c: 37, r: 3}, {c: 37, r: 4}, {c: 37, r: 5}, {c: 37, r: 6}, {c: 37, r: 7},
+                {c: 38, r: 5},
+                {c: 39, r: 3}, {c: 39, r: 4},
+                {c: 39, r: 6}, {c: 39, r: 7}
+            ]
+        };
+
+        const letterOrder = ['M', 'r', 'S', 'a', 'h', 'a2', 'r2', 'o', 'k'];
+        let fullNickPattern = [];
+        letterOrder.forEach(letter => {
+            fullNickPattern = fullNickPattern.concat(letterPatterns[letter] || []);
+        });
+
+        function initGrid() {
+            if (!gridEl) return;
+            gridEl.innerHTML = '';
+            const cells = [];
+            for (let c = 0; c < COLS; c++) {
+                cells[c] = [];
+                for (let r = 0; r < ROWS; r++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'pixel-cell';
+                    gridEl.appendChild(cell);
+                    cells[c][r] = cell;
+                }
+            }
+
+            const revealOrder = [...fullNickPattern].sort((a, b) => {
+                if (a.c !== b.c) return a.c - b.c;
+                return a.r - b.r;
+            });
+
+            revealOrder.forEach((pt, idx) => {
+                const cell = cells[pt.c] && cells[pt.c][pt.r];
+                if (!cell) return;
+                const delay = idx * 22;
+                setTimeout(() => {
+                    cell.classList.add('nick-pixel');
+                }, delay);
+            });
+        }
+
+        let allowProgrammaticCopy = false;
+        function copyPhone(phoneText) {
+            allowProgrammaticCopy = true;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = phoneText;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Скопировано!');
+            } catch (err) { showToast('Не удалось скопировать номер'); }
+            finally {
+                document.body.removeChild(tempInput);
+                allowProgrammaticCopy = false;
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast'), toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.addEventListener('dragstart', (e) => e.preventDefault());
+        document.addEventListener('copy', (e) => { if (!allowProgrammaticCopy) e.preventDefault(); });
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'a', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSnakeBackground();
+            initGrid();
+        });
+    </script>
+</body>
+</html>
